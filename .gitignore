@@ -1,0 +1,12 @@
+# Vagrant
+.vagrant/
+
+# Environment files
+.env
+.env.*
+
+# Vim temporary and swap files
+*.swp
+*.swo
+*.swn
+*~
