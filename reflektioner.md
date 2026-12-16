@@ -15,6 +15,5 @@ Efter att jag hade skappat minna NFS.YML och INVENTORY.INI att fungera så stöt
 
 
 **Svårigheter**
-
 - Fösta veckan så var jag upptagen och mycket av min tid för uppgiften försvan.
 - Jag installerade allt manuelt på varje client sammt server första gången.
