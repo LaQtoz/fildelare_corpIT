@@ -1,177 +1,205 @@
-## -------------------------------- FÖR HOST OCH CLIENTS --------------------------------
+## -------------------------------- FÖR SERVER OCH CLIENTS --------------------------------
 
-## Jag börjar med att klona en existerande VM 
-vbox list vms
+## Skapa virtuella maskiner i VirtualBox
+Jag börjar med att klona en existerande VM 
+
+- Jag: vbox list vms
 "linux_dba" {8f8d1859-323a-4769-ae27-e57794c825f8}
 "nfs_server_dba26" {fbccc7bc-0e62-4508-bb70-5bd2db798a8b}
+
+- och använder linux_dba
 
 vbox clonevm linux_dba --name nfs_server_lab --register
 vbox clonevm linux_dba --name nfs_client1_lab --register
 vbox clonevm linux_dba --name nfs_client2_lab --register
 
-## Jag genererar en ny MAC-adress i virtualbox för den nya VMn
-I inställningar -> Exptert -> Nätverk -> Mac-adress (trycker på de blå pilarna)
+- och klonar ut:
 
-## Jag går in i den nya VMn och hittar dens ip
-I den nya VMn så kör jag: ip a
+nfs_server_lab – NFS-server
+nfs_client1_lab – Klient 1
+nfs_client2_lab – Klient 2
+
+## Ändra MAC-adresser
+Jag genererar en ny MAC-adress i virtualbox för den nya maskinerna
+I Oracle Virtualbox inställningar -> Expert -> Nätverk -> Mac-adress (trycker på de blå pilarna)
+
+
+
+## Ta reda på IP-adresser
+Jag startade maskinerna och använde följande kommando i varje Linux-maskin:
+
+ip a
+
+- Och får ut följande IP-adresser
+
 nfs_server_lab IP: 192.168.0.187 /24
 nfs_client1:lab IP: 192.168.0.190 /24
 nfs_client2:lab IP: 192.168.0.191 /24
 
-## Inne i den nya VMn så rensar jag den med:
+
+## Ta bort gamla Podman-images
+För att frigöra diskutrymme tog jag bort de lokala Podman-images som fanns i de nya virtuella maskinerna:
+
 podman rmi --all --force
 
-## Jag ser till att enabla password authentication med:
-sudo vim /etc/ssh/sshd_config
 
+## -------------------------------- BARA FÖR SERVERN --------------------------------
 
-## -------------------------------- BARA FÖR SERVEN --------------------------------
-
+## Anpassa och starta serven
 Starta serven
 - vbox startvm "nfs_server_lab" --type headless
 - ssh nfs_server_lab
 
-## Jag sshar in i den nya maskinen men dens ip och väljer Yes
-ssh <namn>@ IP-adressen
+Används när serven är cofigurerad
+##
+--------------------------------
 
-## I min host machine så lägger jag permanent in den nya serven
-vim ~/.ssh/config
+## Jag anpassar maskinens resurser
+vbox modifyvm "nfs_server_lab" --memory 512 --cpus 1 --vram 16
 
-Host nfs_server_lab
-    HostName <server_ip>
-    User <server_user>
-    Port 22
 
-## Jag ställer jag in maskinens resurser 
-vbox modifyvm "nfs-server_lab" --memory 512 --cpus 1 --vram 16
-
-## Tar bort graphisca element då den körs headlness
+## Tar bort grafiska element då den körs headless
 VBoxManage modifyvm "nfs_server_lab" --graphicscontroller vmsvga --accelerate3d off
 
-## Verifierar
+
+## Och för att kontrollera inställningarna
 VBoxManage showvminfo "nfs_server_lab" | grep -Ei 'memory|cpus|vram'
 
-## Sedan kör jag den headless
+
+## Sedan kör jag den headless (utan grafiska element)
 vbox startvm "nfs_server_lab" --type headless
 
-## och kör
+- Detta gör att jag kan köra den virtuella maskinen utan att behöva använda de vanliga VirtualBox-fönstret.
+
+
+## Ansluter serven till SSH
+I min host machine så lägger jag permanent in den nya serven i min SSH-konfig
+
+    vim ~/.ssh/config
+
+Host nfs_server_lab
+    HostName 192.168.0.187
+    User jesper
+    Port 22
+
+- Som nu gör att jag kan ansluta till serven med:
+
+ssh nfs_server_lab
+
+
+## Jag ändrar standard start läget så vi inte startar serven med grafiska element
+
 sudo systemctl set-default multi-user.target
 
-## Installerar
+
+## Jag ser till att aktivera password authentication med:
+sudo vim /etc/ssh/sshd_config
+
+
+## Installerar nfs-verktyg
 sudo dnf install -y nfs-utils
 sudo systemctl enable --now nfs-server
+
 
 ## NFS Setup
 sudo mkdir -p /srv/nfs/share
 sudo chown $USER:$USER /srv/nfs/share
 
+
+## Jag konfigurerar vilka klienter som får ansluta
+Jag öppnade NFS-konfigurationen:
+
+    sudo vim /etc/exports
+
+Jag lade till följande rad:
+
+    /srv/nfs/share 192.168.0.190(rw,sync,no_subtree_check) 192.168.0.191(rw,sync,no_subtree_check)
+- Nu får båda klienterna använda den delade mappen
+
+rw = klienterna får läsa och skriva filer.
+sync = ändringar skrivs till lagringen innan servern bekräftar dem.
+no_subtree_check = stänger av en extra kontroll av katalogstrukturen.
+
+
+## Jag exporterar allt från /etc/exports 
+
+    sudo exportfs -ra
+
+    sudo exportfs -v
+
+
+## Tillåt NFS i brandväggen
+sudo firewall-cmd --permanent --add-service=nfs
+sudo firewall-cmd --reload
+
+
+# check default port 
+sudo firewall-cmd --info-service=nfs
+
+
+## Jag gjorde en sista check för att se att allt kördes
+sudo systemctl is-enabled nfs-server
+sudo systemctl is-active nfs-server
+
+Resultatet visade enabled och active.
+
+
 ## -------------------------------- FÖR CLIENTEN --------------------------------
 
-ssh 
+Jag utförde följande steg på både nfs_client1_lab och nfs_client2_lab.
 
-server ip: 192.168.0.187/24
+## Installerar NFS-verktyg
+sudo dnf install -y nfs-utils
 
+## Skapar monteringsmappen
+sudo mkdir -p /mnt/nfs/share
 
-sudo vim /etc/exports
+## Monterar den delade mappen
+sudo mount -t nfs 192.168.0.187:/srv/nfs/share /mnt/nfs/share
 
-# add this to the exports file 
-/srv/nfs/share <clients_ip>/24(rw,sync,no_subtree_check)
+- För att kontrollera att monteringen fungerade använder jag:
 
+     findmnt /mnt/nfs/share
 
 
+## Automatisk montering vid omstart
+För att göra monteringen mer permanent och automatisk när man startar klienten så gjorde jag:
 
+Jag öppnade filen /etc/fstab på båda klienterna:
 
+    sudo vim /etc/fstab
 
+och lägger till följande rad:
 
+    192.168.0.187:/srv/nfs/share  /mnt/nfs/share  nfs  defaults,_netdev  0  0
 
+Sedan startade jag om klienterna och kontrollerade med:
 
+    findmnt /mnt/nfs/share
 
+och ser att allt fungerar
 
 
 
+## -------------------------------- Konfigurera rättigheterna hos den delade mappen --------------------------------
 
+Jag skapade gruppen nfsusers med samma grupp-ID på alla tre maskiner:
 
+    sudo groupadd -g 2000 nfsusers
+    sudo usermod -aG nfsusers jesper
 
+Jag kontrollerade att användaren tillhörde gruppen:
 
+id jesper
 
+På servern ändrade jag sedan gruppen och rättigheterna för den delade mappen:
 
+    sudo chgrp -R nfsusers /srv/nfs/share
+    sudo chmod -R 775 /srv/nfs/share
 
+Jag aktiverade även setgid på mappen:
 
+    sudo chmod g+s /srv/nfs/share
 
+Det gör att nya filer och mappar som skapas där automatiskt får gruppen nfsusers.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-## Vi vill skapa tre virtuella maskiner med hjälp utav Vagrantfile som är baserad på den vi gjorde på genomgångarna. Alla maskiner använder Oracle Linux 10. Genom att följa lektionernas exempel skapade jag följande maskiner:
-NFS-server (IP 192.168.56.10)
-Clinet 1 (IP 192.168.56.50)
-CLinet 2 (IP 192.168.56.51)
-
-(I Ubuntu)
-Client1:
-ssh vagrant@192.168.56.50
-
-Client2:
-ssh vagrant@192.168.56.51
-
-NFS-servern:
-ssh vagrant@192.168.56.10
-
-
-#################################################################################
-
-## Jag installerade NFS på serven med:
-Sudo dnf install nfs-utils -y
-(-y för att säga yes på allt)
-
-
-## Sedan aktiviterade jag NFS tjänsten med:
-sudo systemctl enable --now nfs-server
-
-
-## Efter det så skapade jag mappen som ska delas:
-sudo mkdir -p /srv/nfs/shared
-
-
-## Jag ändrade allowances i /etc/exports med:
-/srv/nfs/shared 192.168.56.0/24(rw,sync)
-
-Nu får maskinerna i närverket läsa och skriva i den delade mappen.
-
- 
-#################################################################################
-
-## Jag installerar NFS på clients:
-Sudo dnf install nfs-utils -y
-
-
-## Jag skapar mappen där NFS delningen monteras:
-mkdir -p ~/Documents/Shared
-
-
-## Sedan monterar jag servens delade mappar:
-sudo mount 192.168.56.10:/srv/nfs/shared /home/vagrant/Documents/Shared
-
-
-#################################################################################
-
-## Efter det så testade jag fildelningen från CLient 1:
-touch ~/Documents/Shared/hello-from-client1.txt
-
-## Exitar ut ur client 1 och hoppar in i client 2 och gör en:
-ls ~/Documents/Shared och ser hello-from-client1.txt
-
-
-#################################################################################
-Video test
-## Jag hoppar in i Client1

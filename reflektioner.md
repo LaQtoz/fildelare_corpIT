@@ -12,8 +12,10 @@ Efter att jag hade skappat minna NFS.YML och INVENTORY.INI att fungera så stöt
 - Hur inventory med Ansible gör allt lättare genom att man alltid kan ha koll på vilka maskiner som är i nätverket.
 - Hur yml gör allt lättare genom att installerar allt som behövs på varje maskin.
 
+Allt är mycket lättare och snabbare när man använder Vagrant+Ubutu+YML. Att ha gjort allt manuelt ger mig iaf insikt på hur otroligt slösseri med tid det är, om man vill ha ett bra exempel så är all dokumentation för uppgift 1 i gemförelse med uppgift2/3 ett bra gemförelse med hur mycket man måste göra.
 
 
 **Svårigheter**
 - Fösta veckan så var jag upptagen och mycket av min tid för uppgiften försvan.
 - Jag installerade allt manuelt på varje client sammt server första gången.
+- Skapade båda klienterna samtidigt med skulle ha skapat 1 och kopierat den efter den var konfigurerad.
