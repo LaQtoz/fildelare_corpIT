@@ -38,9 +38,17 @@ Jag använde Ansible för att automatisera konfigurationen av NFS-servern och kl
 
 
 
+## -------------------------------- Uppgift 4 – Samba --------------------------------
+Jag använde Samba för att göra min befintliga NFS-delade mapp tillgänglig även från min Windows-dator. På så sätt kan både Linux-maskinerna och Windows komma åt samma filer. Jag konfigurerade Samba på min manuellt skapade NFS-server och testade att skapa en fil från Windows och läsa den från Linux.
+
+![Samba I min dator](screenshots/uppgift4_MyComputer.png)
+![Samba I Serven(headless)](screenshots/uppgift4_TheServer.png)
+![Samba I Client1](screenshots/uppgift4_Client1.png)
+
 ## -------------------------------- Dokumentation --------------------------------
 
 [Uppgift 1 – NFS](uppgift1.md) - NFS
 [Uppgift 2 – Vagrant](uppgift2.md) - Vagrant
 [Uppgift 3 – Ansible](uppgift3.md) - Ansible
+[Uppgift 4 – Samba](uppgift4.md)
 [Reflektioner](reflektioner.md)

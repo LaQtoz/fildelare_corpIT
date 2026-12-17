@@ -3,6 +3,8 @@ I den här uppgiften använde jag Ansible för att automatisera konfigurationen 
 
 I stället för att ansluta till varje virtuell maskin och konfigurera allt manuellt använder jag en inventory-fil och en playbook. Ansible ansluter till maskinerna via SSH och utför konfigurationen.
 
+------------------------------------------------------------------------------------------------
+
 ## Inventory.ini
 Jag skapade en inventory-fil som innehåller information om de virtuella maskinerna, till exempel deras IP-adresser, SSH-nycklar och vilka grupper de tillhör.
 
@@ -32,6 +34,7 @@ I filen angav jag även gemensamma variabler som används av playbooken, till ex
     nfs_gid=2000
     nfs_group=nfsshare
 
+------------------------------------------------------------------------------------------------
 
 ## Playbook YML
 Om jag ska förstår mig på YML rätt så konfigurerar vi för NFS-serven, sedan NFS-klienterna.
