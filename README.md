@@ -7,6 +7,7 @@ Jag har arbetat med NFS, VirtualBox, Vagrant och Ansible för att skapa och konf
 Projektets delar
 
 
+
 ## -------------------------------- Uppgift 1 – Manuell installation av NFS --------------------------------
 
 Jag skapade en NFS-server och två Linux-klienter i VirtualBox. Klienterna kan ansluta till serverns utdelade mapp och läsa och skriva filer.
@@ -18,6 +19,7 @@ Jag skapade en NFS-server och två Linux-klienter i VirtualBox. Klienterna kan a
 ![Delad fil i server](screenshots/uppgift1_server.png)
 
 
+
 ## -------------------------------- Uppgift 2 – Vagrant --------------------------------
 
 Jag använde Vagrant för att skapa tre virtuella maskiner: en NFS-server och två klienter. Maskinerna konfigureras med hjälp av en Vagrantfile.
@@ -27,8 +29,18 @@ Jag använde Vagrant för att skapa tre virtuella maskiner: en NFS-server och tv
 ![Alla vms upp and running efter vagrant status](screenshots/uppgift2_vagrant_status.png)
 
 
+
 ## -------------------------------- Uppgift 3 – Ansible --------------------------------
 
 Jag använde Ansible för att automatisera konfigurationen av NFS-servern och klienterna. Med hjälp av en inventory-fil och en playbook kan maskinerna konfigureras automatiskt.
 
 ![Ansible körning](screenshots/uppgift3-ansible.png)
+
+
+
+## -------------------------------- Dokumentation --------------------------------
+
+[Uppgift 1 – NFS](uppgift1.md) - NFS
+[Uppgift 2 – Vagrant](uppgift2.md) - Vagrant
+[Uppgift 3 – Ansible](uppgift3.md) - Ansible
+[Reflektioner](reflektioner.md)
