@@ -1,92 +1,34 @@
-# fildelare\_corpIT
+# --------------------------------fildelare\_corpIT--------------------------------
 
+I det här projektet har jag byggt upp en fildelningslösning för företaget CorpIT. Målet var att skapa en gemensam nätverksmapp som flera Linux-maskiner kan komma åt och dela filer genom.
 
+Jag har arbetat med NFS, VirtualBox, Vagrant och Ansible för att skapa och konfigurera miljön.
 
-\------------------------------------------------------------------------------
+Projektets delar
 
 
+## -------------------------------- Uppgift 1 – Manuell installation av NFS --------------------------------
 
-**Step 1 - Setup**
+Jag skapade en NFS-server och två Linux-klienter i VirtualBox. Klienterna kan ansluta till serverns utdelade mapp och läsa och skriva filer.
 
+![Delad fil i client1](screenshots/uppgift1_client1.png)
 
+![Delad fil i client2](screenshots/uppgift1_client2.png)
 
-* **Create a GitHub repository at github.com**
+![Delad fil i server](screenshots/uppgift1_server.png)
 
-we can call it **fildelare\_corpIT**
 
+## -------------------------------- Uppgift 2 – Vagrant --------------------------------
 
+Jag använde Vagrant för att skapa tre virtuella maskiner: en NFS-server och två klienter. Maskinerna konfigureras med hjälp av en Vagrantfile.
 
+![Alla vms aktiva efter vagrant up](screenshots/uppgift2_vms.png)
 
+![Alla vms upp and running efter vagrant status](screenshots/uppgift2_vagrant_status.png)
 
-* **In gitbash** we navigate to the designated location where we want to have the repository, in my case: C:\\Users\\NAME\\Desktop\\Nackademin\\Linux2\\CorpIT
 
+## -------------------------------- Uppgift 3 – Ansible --------------------------------
 
+Jag använde Ansible för att automatisera konfigurationen av NFS-servern och klienterna. Med hjälp av en inventory-fil och en playbook kan maskinerna konfigureras automatiskt.
 
-
-
-* In here we run: **git clone https://github.com/LaQtoz/fildelare\_corpIT.git** This will clone the repository to this location.
-
-
-
-
-
-* we cd into the repository and create a **git add .gitignore** file.
-
-
-
-
-
-* in this **.gitignore** we add in the code:
-
-
-
-\# Vagrant
-
-.vagrant/
-
-
-
-\# Environment files
-
-.env
-
-.env.\*
-
-
-
-\# Vim temporary and swap files
-
-\*.swp
-
-\*.swo
-
-\*.swn
-
-\*\~ 
-
-
-
-* Now we install **Vagrant** https://developer.hashicorp.com/vagrant/install#windows
-
-
-
-\------------------------------------------------------------------------------
-
-
-
-**Step 2 - Vagrant \& Clients**
-
-
-
-We download and install
-
-* Using Visual Studios Code we 
-
-
-
-
-
-
-
-\------------------------------------------------------------------------------
-
+![Ansible körning](screenshots/uppgift3-ansible.png)
