@@ -72,6 +72,13 @@ Om jag ska förstår mig på YML rätt så konfigurerar vi för NFS-serven, seda
 - Monterar utdelningen från NFS-servern.
 - Lägger till monteringen i /etc/fstab så att den finns kvar efter omstart.
 
-osv
-
 Vi gör alla steg vi tog när vi gjorde det manuelt förut och gör de separat för Klienterna och Serven.
+
+------------------------------------------------------------------------------------------------
+## Playbook premissions
+I min nfs.yml konfigurerar jag även användar- och gruppbehörigheter.
+
+- Jag skapar en gemensam grupp som heter nfsshare
+- lägger till användaren vagrant i gruppen på alla tre maskinerna
+- Jag använder samma GID eller gruppens ID = (2000)
+- På NFS-servern ställer jag in rättigheterna för den delade mappen med mode: "2770". Det innebär att ägaren och gruppen får läsa, skriva och komma åt filer, medan andra användare inte får åtkomst.
