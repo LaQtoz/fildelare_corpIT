@@ -1,3 +1,24 @@
+
+# --------------------------------setup.sh--------------------------------
+Jag skapade ett Bash-skript (setup.sh) med stor hjälp utav LLM för att förenkla processen när jag startar om eller återskapar mina virtuella maskiner med Vagrant.
+
+När jag kör vagrant destroy och sedan vagrant up skapar Vagrant nya SSH-nycklar för maskinerna. 
+Därför behöver jag kopiera de nya nycklarna till min SSH-mapp i Ubuntu/WSL innan Ansible kan ansluta till maskinerna.
+
+Skriptet utför följande steg automatiskt:
+
+- Förbereder SSH-mappen: Skapar en mapp för SSH-nycklarna om den inte redan finns.
+- Uppdaterar SSH-nycklarna: Kopierar de senaste privata SSH-nycklarna från Vagrant för servern och de två klienterna.
+- Säkerställer rätt behörigheter: Ändrar filbehörigheterna så att SSH accepterar de privata nycklarna.
+- Rensar gamla SSH-fingeravtryck: Tar bort gamla värdnycklar från known_hosts, eftersom de virtuella maskinerna kan få nya SSH-identiteter när de återskapas.
+- Kör Ansible: Startar nfs.yml med hjälp av inventory.ini för att automatiskt installera och konfigurera NFS på alla tre maskinerna.
+
+Jag använder även set -e i början av skriptet. Det innebär att skriptet avbryts om ett kommando misslyckas, så att det inte fortsätter med en ofullständig konfiguration.
+
+På så sätt behöver jag inte utföra alla förberedelser och starta Ansible manuellt varje gång jag återskapar mina virtuella maskiner. Jag kan istället köra:
+
+./setup.sh
+
 # --------------------------------fildelare\_corpIT--------------------------------
 
 I det här projektet har jag byggt upp en fildelningslösning för företaget CorpIT. Målet var att skapa en gemensam nätverksmapp som flera Linux-maskiner kan komma åt och dela filer genom.

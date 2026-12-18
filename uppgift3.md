@@ -1,3 +1,25 @@
+
+## Efter att jag har använt vagrant up för första gången så måste jag förbereda SSH-anslutningen för Ansible.
+Från projektmappen i Ubuntu/WSL kör jag följande kommandon:
+
+- Skapa en mapp för SSH-nycklarna
+mkdir -p ~/.ssh/vagrant
+
+- Kopiera de nya SSH-nycklarna från Vagrant
+cp .vagrant/machines/nfs-server-iac/virtualbox/private_key ~/.ssh/vagrant/server_key
+cp .vagrant/machines/nfs-client-iac/virtualbox/private_key ~/.ssh/vagrant/client1_key
+cp .vagrant/machines/nfs-client2-iac/virtualbox/private_key ~/.ssh/vagrant/client2_key
+
+- Ge SSH-nycklarna rätt behörigheter
+chmod 700 ~/.ssh ~/.ssh/vagrant
+chmod 600 ~/.ssh/vagrant/*
+
+- Testa att Ansible kan ansluta till alla tre maskiner
+ansible all -i inventory.ini -m ping
+
+
+------------------------------------------------------------------------------------------------
+
 ## Konfigurera NFS med Ansible
 I den här uppgiften använde jag Ansible för att automatisera konfigurationen av NFS-servern och de två klienterna som skapades med Vagrant i uppgift 2.
 

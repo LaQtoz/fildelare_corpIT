@@ -8,7 +8,7 @@ Vagrant.configure("2") do |config|
         vb.memory = 512
         vb.cpus = 1
     end
-
+    ## Disable vangrant share folder because we use NFS instead
     config.vm.synced_folder ".", "/vagrant", disabled: true
 
     ### NFS Server
